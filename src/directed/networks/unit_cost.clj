@@ -55,11 +55,11 @@
   (let [arc-map (into {} (concat (for [arc (n/arcs network)
                                        :when (???)]
                                    [arc {:capacity  (???)
-                                       :unit-cost (???)}])
+                                         :unit-cost (???)}])
                                  (for [arc (n/arcs network)
                                        :when (???)]
                                    [(reverse-arc arc) {:capacity  (???)
-                                                     :unit-cost (???)}])))
+                                                       :unit-cost (???)}])))
         capacity (update-vals arc-map :capacity)
         unit-cost (update-vals arc-map :unit-cost)
         net (make-network (n/source network)
