@@ -52,14 +52,27 @@
 (defn residual-network
   "Возвращает граф модифицированных стоимостей."
   [network flow]
-  (let [arc-map (into {} (concat (for [arc (n/arcs network)
-                                       :when (???)]
-                                   [arc {:capacity  (???)
-                                         :unit-cost (???)}])
-                                 (for [arc (n/arcs network)
-                                       :when (???)]
-                                   [(reverse-arc arc) {:capacity  (???)
-                                                       :unit-cost (???)}])))
+  (let [arc-map (into {}
+                      (mapcat
+                        (fn [arc]
+                          (let [arc-flow (flow arc)
+                                c (arc-capacity network arc)
+                                d (arc-unit-cost network arc)]
+                            (cond
+                              (???)
+                              [[arc {:capacity  (???)
+                                     :unit-cost (???)}]]
+
+                              (???)
+                              [[(reverse-arc arc) {:capacity  (???)
+                                                   :unit-cost (???)}]]
+
+                              (???)
+                              [[arc {:capacity  (???)
+                                     :unit-cost (???)}]
+                               [(reverse-arc arc) {:capacity  (???)
+                                                   :unit-cost (???)}]])))
+                        (n/arcs network)))
         capacity (update-vals arc-map :capacity)
         unit-cost (update-vals arc-map :unit-cost)
         net (make-network (n/source network)
