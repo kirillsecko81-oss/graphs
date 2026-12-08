@@ -14,7 +14,7 @@
 
 (defn edge-incident-some-edge? [graph edge]
   {:pre [(not (g/contains-edge? graph edge))]}
-  (some #(e/edges-incident? % edge)(g/edge graph)))
+  (some #(e/edges-incident? % edge)(g/edges graph)))
 
 (defn edge-creates-cycle? [graph edge]
   {:pre [(not (g/contains-edge? graph edge))]}
@@ -40,6 +40,6 @@
          remaining-edges (sort-by (weights graph) (g/edges graph))]
     (if (edge-count-tree? g)
       (make-weighted-graph g (weights graph))
-      ((let[edge (first (filter #((not (edge-creates-cycle? g %)))
+      (let [edge (first (filter #(not (edge-creates-cycle? g %))
                                 remaining-edges))]
-         (recur (g/add-edge g edge) (remove #(= edge %) remaining-edges)))))))
+        (recur (g/add-edge g edge) (remove #(= edge %) remaining-edges))))))

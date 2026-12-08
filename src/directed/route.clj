@@ -17,22 +17,23 @@
   (:arcs route))
 
 (defn length [route]
-  (???))
+  (count (arcs route)))
 
 (defn start [route]
-  (???))
+  (first (vertices route)))
 
 (defn end [route]
-  (???))
+  (last (vertices route)))
 
 (defn route->graph [route]
-  (???))
+  (g/make-graph (set (vertices route))
+                (set (arcs route))))
 
 (defn graph-contains-route? [graph route]
-  (???))
+  (g/subgraph? (route->graph route) graph))
 
 (defn chain? [route]
-  (???))
+  (all-distinct? (arcs route)))
 
 (defn- simple? [route]
   (or (all-distinct? (vertices route))
@@ -40,13 +41,16 @@
            (all-distinct? (rest (vertices route))))))
 
 (defn path? [route]
-  (???))
+  (and (chain? route)
+       (simple? route)))
 
 (defn cyclic? [route]
-  (???))
+  (= (start route) (end route)))
 
 (defn cycle? [route]
-  (???))
+  (and (cyclic? route)
+       (chain? route)))
 
 (defn circuit? [route]
-  (???))
+  (and (cyclic? route)
+      (path? route)))
