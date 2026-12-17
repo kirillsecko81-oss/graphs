@@ -26,19 +26,36 @@
 (defn cut-forward-arcs
   "Возвращает дуги, идущие через разрез в прямом направлении (от источника к стоку)."
   [network cut]
-  (???))
+  (let [source-vs (source-vertices cut)
+         target-vs (target-vertices cut)]
+     (set/select
+       (fn [a]
+         (and (contains? source-vs (from a))
+              (contains? target-vs (to a))))
+       (n/arcs network))))
 
 (defn cut-backward-arcs
   "Возвращает дуги, идущие через разрез в обратном направлении (от стока к источнику)."
   [network cut]
-  (???))
+  (let [source-vs (source-vertices cut)
+        target-vs (target-vertices cut)]
+    (set/select
+      (fn [a]
+        (and (contains? target-vs (from a))
+             (contains? source-vs (to a))))
+      (n/arcs network))))
 
 (defn cut-divergence
   "Возвращает дивергенцию потока на разрезе."
   [network flow cut]
-  (???))
+  (- (reduce + 0
+             (map flow (cut-forward-arcs network cut)))
+     (reduce + 0
+             (map flow (cut-backward-arcs network cut)))))
 
 (defn cut-capacity
   "Возвращает пропускную способность разреза."
   [network cut]
-  (???))
+  (reduce + 0
+          (map (capacity network)
+               (cut-forward-arcs network cut))))

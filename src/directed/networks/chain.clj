@@ -75,28 +75,27 @@
   [network chain]
   (and (= (start chain) (n/source network))
        (= (end chain) (n/target network))
-       (set/subset? (set (vertices chain)) (set (n/vertices network)))
-       (set/subset? (arcs chain) (set (n/arcs network)))))
+       (set/subset? (arcs chain) (n/arcs network))))
 
 (defn elementary-chain-flow
   "Создаёт элементарный поток вдоль элементарной цепи."
   [value chain]
-  (fn [a]
-    (cond (forward-arc? chain a) value
-          (backward-arc? chain a) (- value)
-          :else 0)))
+  (fn [a] (cond (forward-arc? chain a) value
+                (backward-arc? chain a) (- value)
+                :else 0)))
 
 (defn augmenting?
   "Проверяет, что элементарная цепь является увеличивающей для потока."
   [network chain flow]
-  (and (elementary-chain? network chain)
-       (every? #(< (flow %) (arc-capacity network %)) (forward-arcs chain))
-       (every? #(pos? (flow %)) (backward-arcs chain))))
+  (and (every? #(< (flow %) (arc-capacity network %)) (forward-arcs chain))
+  (every? #(> (flow %) 0) (backward-arcs chain))))
 
 (defn augmenting-value
   "Возвращает наибольшее возможное значение увеличения мощности потока
   вдоль элементарной цепи."
   [network chain flow]
   {:pre [(feasible-flow? network flow)]}
-  (apply min (concat (map #(- (arc-capacity network %) (flow %)) (forward-arcs chain))
-                     (map flow (backward-arcs chain)))))
+  (apply min (map #(if (forward-arc? chain %)
+                     (- (arc-capacity network %) (flow %))
+                     (flow %))
+                  (arcs chain) )))

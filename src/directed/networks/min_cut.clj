@@ -11,15 +11,11 @@
   Если поток не максимальный, возвращает nil."
   [network flow]
   {:pre [(feasible-flow? network flow)]}
-  (loop [X (???)]
-    (let [X' (into X (concat (for [v X
-                                   a (???)
-                                   :when (???)]
-                               (???))
-                             (for [v X
-                                   a (???)
-                                   :when (???)]
-                               (???))))]
+  (loop [X #{(n/source network)}]
+    (let [X' (into X (concat (for [v X a (n/outgoing-arcs network v)
+                                   :when (< (flow a) (arc-capacity network a))] (to a))
+                             (for [v X a (n/incoming-arcs network v) :when (> (flow a) 0)] (from a))))]
       (cond (contains? X' (n/target network)) nil
-            (???) (make-cut network X)
-            :else (???)))))
+            (= X X') (make-cut network X)
+            :else
+            (recur X')))))

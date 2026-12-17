@@ -1,50 +1,57 @@
 (ns directed.networks.flow
-  (:require [directed.networks.network :as n]
-            [utils :refer [???]]))
+  (:require [directed.networks.network :as n]))
 
 (defn divergence
-  "Возвращает дивергенцию функции в вершине сети"
+  "Возвращает дивергенцию функции в вершине сети:
+  исходящий поток минус входящий."
   [network f vertex]
-  (- (reduce + 0 (map f (n/outgoing-arcs network vertex)))
-     (reduce + 0 (map f (n/incoming-arcs network vertex)))))
+  (- (reduce + 0
+             (map f (n/outgoing-arcs network vertex)))
+     (reduce + 0
+             (map f (n/incoming-arcs network vertex)))))
 
 (defn flow?
-  "Проверяет, что функция является потоком."
+  "Проверяет, что функция является потоком:
+  дивергенция во всех внутренних вершинах равна нулю."
   [network f]
-  (every? #(zero? (divergence network f %)) (n/internal-vertices network)))
+  (every? #(zero? (divergence network f %))
+          (n/internal-vertices network)))
 
 (defn circulation?
-  "Проверяет, что функция является циркуляцией."
+  "Проверяет, что функция является циркуляцией:
+  дивергенция во всех вершинах равна нулю."
   [network f]
-  (every? #(zero? (divergence network f %)) (n/vertices network)))
+  (every? #(zero? (divergence network f %))
+          (n/vertices network)))
 
 (defn flow-value
-  "Возвращает мощность потока"
+  "Возвращает мощность потока."
   [network f]
   {:pre [(flow? network f)]}
   (divergence network f (n/source network)))
 
 (defn zero-flow?
-  "Проверяет, что поток является нулевым."
+  "Проверяет, что поток равен нулю на всех дугах."
   [network f]
   {:pre [(flow? network f)]}
-  (every? #(zero? (f %)) (n/arcs network)))
+  (every? #(zero? (f %))
+          (n/arcs network)))
 
 (defn positive-flow?
-  "Проверяет, что поток является положительным."
+  "Проверяет, что поток является положительным (неотрицателен и не равен нулю)."
   [network f]
   {:pre [(flow? network f)]}
-  (boolean (and (every? #(>= (f %) 0) (n/arcs network))
-                (some #(pos? (f %)) (n/arcs network)))))
+  (and (every? #(<= 0 (f %)) (n/arcs network))
+       (not (zero-flow? network f))))
 
 (defn add-flow
-  "Возвращает сумму двух потоков"
+  "Возвращает сумму двух потоков."
   [f1 f2]
-  (fn [arc]
-    (+ (f1 arc) (f2 arc))))
+  (fn [a]
+    (+ (f1 a) (f2 a))))
 
 (defn subtract-flow
-  "Возвращает разность двух потоков"
+  "Возвращает разность двух потоков."
   [f1 f2]
-  (fn [arc]
-    (- (f1 arc) (f2 arc))))
+  (fn [a]
+    (- (f1 a) (f2 a))))
