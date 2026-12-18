@@ -54,34 +54,33 @@
             (recur (into path-map updates)
                    next-unmarked-vs)))))))
 
-(defn shortest-path-modified-dijkstra [graph start end]
-  {:pre  [(g/contains-vertex? graph start) (g/contains-vertex? graph end)]
-   :post [(path-from-to? graph start end %)]}
+
+(defn- make-dijkstra-path-map [graph start]
   (loop [path-map {start (path-info 0 nil)}
-         unmarked-vs (set (g/vertices graph))]
-    (if  (and (not (contains? path-map end))
-              (every? (fn [u] (= (distance path-map u) Double/POSITIVE_INFINITY)) unmarked-vs))
-      (error "There is no path from start to end")
-      (let [marked-v (apply min-key (fn [u] (distance path-map u)) unmarked-vs)
+         unmarked-vs #{start}]
+    (if (empty? unmarked-vs)
+      path-map
+      (let [marked-v (apply min-key #(distance path-map %) unmarked-vs)
             updates (update-distances graph path-map marked-v
                                       (neighbours graph marked-v))
             updated-vs (set (map first updates))
             next-unmarked-vs (set/union (disj unmarked-vs marked-v) updated-vs)]
-        (if (and (empty? next-unmarked-vs) (contains? path-map end))
-          (backtrack-path start end path-map)
-          (recur (into path-map updates) next-unmarked-vs))))))
+        (recur (into path-map updates)
+               next-unmarked-vs)))))
+
+(defn shortest-path-modified-dijkstra [graph start end]
+  {:pre  [(g/contains-vertex? graph start) (g/contains-vertex? graph end)]
+   :post [(path-from-to? graph start end %)]}
+  (let [path-map (make-dijkstra-path-map graph start)]
+    (if (< (distance path-map end) Double/POSITIVE_INFINITY)
+      (backtrack-path start end path-map)
+      (error "There is no path from start to end"))))
 
 
 (defn all-shortest-paths-dijkstra [graph start]
   {:pre [(g/contains-vertex? graph start)]}
-  (loop [path-map {start (path-info 0 nil)}
-         unmarked-vs (set (g/vertices graph))]
-    (if (every? (fn [u] (= (distance path-map u) Double/POSITIVE_INFINITY)) unmarked-vs)
-      (into {} (for [v (g/vertices graph)
-                     :when (< (distance path-map v) Double/POSITIVE_INFINITY)]
-                 [v (backtrack-path start v path-map)]))
-      (let [marked-v (apply min-key (fn [u] (distance path-map u)) unmarked-vs)
-            next-unmarked-vs (disj unmarked-vs marked-v)
-            updates (update-distances graph path-map marked-v
-                                      (set/intersection (neighbours graph marked-v) next-unmarked-vs))]
-        (recur (into path-map updates) next-unmarked-vs)))))
+  (let [path-map (make-dijkstra-path-map graph start)
+        other-vertices (disj (g/vertices graph) start)]
+    (set (for [v other-vertices
+               :when (< (distance path-map v) Double/POSITIVE_INFINITY)]
+           (backtrack-path start v path-map)))))
